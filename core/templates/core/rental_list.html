@@ -1,0 +1,60 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📚 Історія оренди</h2>
+    <a href="{% url 'rent_book' %}" class="btn btn-warning">Видати книгу</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <table class="table align-middle mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Книга</th>
+                <th>Клієнт</th>
+                <th>Дата видачі</th>
+                <th>Дата повернення</th>
+                <th>Статус</th>
+                <th>Дія</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for rental in rentals %}
+            <tr {% if rental.is_returned %}style="opacity: 0.6; background-color: #f8f9fa;"{% endif %}>
+                <td class="fw-bold">{{ rental.book.title }}</td>
+                <td>{{ rental.client }}</td>
+                <td>{{ rental.rented_at|date:"d.m.Y" }}</td>
+                <td>
+                    {% if rental.returned_at %}
+                        {{ rental.returned_at|date:"d.m.Y" }}
+                    {% else %}
+                        <span class="text-muted">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if rental.is_returned %}
+                        <span class="badge bg-success">Повернуто</span>
+                    {% else %}
+                        <span class="badge bg-danger">В оренді</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not rental.is_returned %}
+                        <form action="{% url 'return_book' rental.pk %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">Повернути</button>
+                        </form>
+                    {% else %}
+                        <span class="text-muted small">Завершено</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center py-4">Жодних записів про оренду не знайдено.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Головна</a></li>
+            <li class="breadcrumb-item active">{{ book.title }}</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-lg border-0 overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-4 bg-light text-center">
+                {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" class="img-fluid rounded-start shadow" alt="{{ book.title }}" style="max-height: 500px; object-fit: cover;">
+                {% else %}
+                    <div class="py-5 bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 100%; min-height: 300px;">
+                        <span class="h1">📖</span>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-8">
+                <div class="card-body p-4">
+                    <h1 class="card-title fw-bold">{{ book.title }}</h1>
+                    <h4 class="text-primary mb-3">Автор: {{ book.author }}</h4>
+                    
+                    <div class="d-flex gap-3 mb-4">
+                        <span class="badge bg-info text-dark">📅 {{ book.published_year }} рік</span>
+                        <span class="badge bg-secondary">📄 {{ book.pages_count }} стор.</span>
+                        <span class="badge {% if book.stock_quantity > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                            📦 На складі: {{ book.stock_quantity }} шт.
+                        </span>
+                    </div>
+
+                    <h5 class="fw-bold">Опис:</h5>
+                    <p class="card-text text-muted" style="line-height: 1.6;">
+                        {{ book.description|linebreaks }}
+                    </p>
+
+                    <div class="mt-5 d-flex gap-2">
+                        {% if book.stock_quantity > 0 %}
+                            <a href="{% url 'rent_book' %}?book_id={{ book.id }}" class="btn btn-warning btn-lg px-4 fw-bold">Оформити оренду</a>
+                        {% else %}
+                            <button class="btn btn-secondary btn-lg px-4" disabled>Немає в наявності</button>
+                        {% endif %}
+                        <a href="{% url 'book_update' book.pk %}" class="btn btn-outline-primary btn-lg">Редагувати</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок з історією оренди саме цієї книги -->
+    <div class="mt-5">
+        <h3>🕒 Остання активність</h3>
+        <div class="table-responsive bg-white rounded shadow-sm">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Клієнт</th>
+                        <th>Дата видачі</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rental in recent_rentals %}
+                    <tr>
+                        <td>{{ rental.client }}</td>
+                        <td>{{ rental.rented_at }}</td>
+                        <td>
+                            {% if rental.is_returned %}
+                                <span class="badge bg-success">Повернуто</span>
+                            {% else %}
+                                <span class="badge bg-danger">В оренді</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-3">Цю книгу ще ніхто не брав.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

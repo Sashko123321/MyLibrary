@@ -1,0 +1,17 @@
+{% extends 'core/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow p-4 border-0">
+            <h3 class="mb-4">🆕 Реєстрація нового клієнта</h3>
+            <form method="post">
+                {% csrf_token %}
+                {{ form|crispy }}
+                <button type="submit" class="btn btn-primary w-100 mt-3">Зберегти дані</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
